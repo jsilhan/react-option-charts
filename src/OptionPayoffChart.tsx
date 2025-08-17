@@ -54,6 +54,7 @@ export type OptionPayoffChartProps = Omit<ConstructorParameters<typeof ChartCanv
     r: number;
 
     strategies: IOptionStrategy[];
+    xDomain?: [number, number];
 
     onCurrentValueChanged?: (x: number, start: { [strategyName: string]: OptionStrategyValue }, current: { [strategyName: string]: OptionStrategyValue }) => void;
 };
@@ -80,7 +81,7 @@ const calcValue: (optionLegs: OptionLeg[], underlyingPrice: number, r: number) =
 };
 
 const OptionPayoffChart: React.FunctionComponent<OptionPayoffChartProps> = (props) => {
-    const { s, r, strategies, children, onCurrentValueChanged, ...chartCanvasProps } = props;
+    const { s, r, strategies, children, onCurrentValueChanged, xDomain, ...chartCanvasProps } = props;
 
     const [lastX, setLastX] = React.useState(s);
 
@@ -123,8 +124,7 @@ const OptionPayoffChart: React.FunctionComponent<OptionPayoffChartProps> = (prop
     const keyXs = allLegs.map(o => o.k);
     if (s) keyXs.push(s);
 
-    let minX = Math.floor(Math.min(...keyXs) * Math.max(0, 1 - v));
-    let maxX = Math.ceil(Math.max(...keyXs) * Math.min(2, 1 + v));
+    let [minX, maxX] = xDomain || [Math.floor(Math.min(...keyXs) * Math.max(0, 1 - v)), Math.ceil(Math.max(...keyXs) * Math.min(2, 1 + v))];
 
     if (maxX - minX == 1) {
         minX = Math.max(0, minX - 1);
